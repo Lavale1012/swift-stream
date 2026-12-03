@@ -209,6 +209,35 @@ variable "worker_memory" {
   default     = 4096
 }
 
+variable "api_image_tag" {
+  description = "Tag of the API image in ECR to run, normally the git commit SHA it was built from. Empty until the first push."
+  type        = string
+  default     = ""
+}
+
+variable "api_desired_count" {
+  description = "API tasks to run. Each one bills while it runs. Needs api_image_tag."
+  type        = number
+  default     = 0
+
+  validation {
+    condition     = var.api_desired_count == 0 || var.api_image_tag != ""
+    error_message = "Set api_image_tag to a pushed image before running API tasks."
+  }
+}
+
+variable "api_cpu" {
+  description = "CPU units per API task (1024 = 1 vCPU). The API only signs URLs and reads or writes small DynamoDB items, so the smallest size is enough."
+  type        = number
+  default     = 256
+}
+
+variable "api_memory" {
+  description = "Memory per API task, in MiB. Fargate allows 512 to 2048 with 256 CPU."
+  type        = number
+  default     = 512
+}
+
 variable "monthly_budget_usd" {
   description = "Monthly AWS spend, in US dollars, that the budget alerts are measured against. Covers the whole account."
   type        = number
